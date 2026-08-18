@@ -7,6 +7,7 @@ import com.hmdp.entity.Voucher;
 import com.hmdp.mapper.VoucherMapper;
 import com.hmdp.service.ISeckillVoucherService;
 import com.hmdp.service.IVoucherService;
+import com.hmdp.service.CacheEvictionService;
 import com.hmdp.service.cache.VoucherListCacheService;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import javax.annotation.Resource;
 import java.util.List;
 
 import static com.hmdp.utils.RedisConstants.SECKILL_STOCK_KEY;
+import static com.hmdp.utils.RedisConstants.CACHE_VOUCHER_LIST_KEY;
 
 /**
  * <p>
@@ -34,6 +36,8 @@ public class VoucherServiceImpl extends ServiceImpl<VoucherMapper, Voucher> impl
     private StringRedisTemplate stringRedisTemplate;
     @Resource
     private VoucherListCacheService voucherListCacheService;
+    @Resource
+    private CacheEvictionService cacheEvictionService;
 
     @Override
     public Result queryVoucherOfShop(Long shopId) {
@@ -55,5 +59,9 @@ public class VoucherServiceImpl extends ServiceImpl<VoucherMapper, Voucher> impl
         seckillVoucher.setBeginTime(voucher.getBeginTime());
         seckillVoucher.setEndTime(voucher.getEndTime());
         seckillVoucherService.save(seckillVoucher);
+        stringRedisTemplate.opsForValue().set(SECKILL_STOCK_KEY + voucher.getId(),
+                voucher.getStock().toString());
+        voucherListCacheService.invalidateLocal(voucher.getShopId());
+        cacheEvictionService.evictWithCompensation(CACHE_VOUCHER_LIST_KEY + voucher.getShopId());
     }
 }

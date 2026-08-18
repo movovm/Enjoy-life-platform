@@ -8,6 +8,9 @@ import com.hmdp.entity.Shop;
 import com.hmdp.limiter.annotation.RateLimiter;
 import com.hmdp.service.IShopService;
 import com.hmdp.utils.SystemConstants;
+import com.hmdp.audit.AuditLog;
+import com.hmdp.security.RequireRole;
+import com.hmdp.security.UserRole;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -42,6 +45,8 @@ public class ShopController {
      * @return 商铺id
      */
     @PostMapping
+    @AuditLog("shop.create")
+    @RequireRole({UserRole.MERCHANT, UserRole.ADMIN})
     public Result saveShop(@RequestBody Shop shop) {
         // 写入数据库
         shopService.save(shop);
@@ -55,6 +60,8 @@ public class ShopController {
      * @return 无
      */
     @PutMapping
+    @AuditLog("shop.update")
+    @RequireRole({UserRole.MERCHANT, UserRole.ADMIN})
     public Result updateShop(@RequestBody Shop shop) {
         // 写入数据库
         return shopService.update(shop);

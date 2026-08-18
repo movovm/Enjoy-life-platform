@@ -1,0 +1,18 @@
+---
+description: "技术架构 - 当前技术栈和分层"
+alwaysApply: false
+---
+# 技术架构
+
+| 类目 | 技术 | 用途 |
+| --- | --- | --- |
+| 运行时 | Java 17 / Spring Boot 2.7 | Web、IOC、配置 |
+| 数据层 | MyBatis-Plus / MySQL 8 | 业务数据与乐观锁条件更新 |
+| 缓存 | Caffeine / Redis | L1/L2、会话、限流、秒杀资格 |
+| 消息 | Kafka | 秒杀异步落库、缓存补偿、DLT |
+| 并发 | Lua / Redisson | 原子资格校验、分布式互斥 |
+| AI | LangChain4j / 阿里云百炼 | 会话式客服与 Function Calling |
+| 文档 | springdoc-openapi | Swagger UI |
+
+Controller 只接收参数和返回统一 `Result`；Service 管理事务和业务规则；Mapper 负责持久化；consumer/job 处理异步与定时任务；ai/security/audit/limiter 提供横切能力。
+

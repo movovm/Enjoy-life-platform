@@ -2,6 +2,8 @@ package com.hmdp;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class NormalTest {
 
     @Test
@@ -19,8 +21,7 @@ public class NormalTest {
             i >>>= 1;
         }
         long t2 = System.nanoTime();
-        System.out.println("time1 = " + (t2 - t1));
-        System.out.println("count = " + count);
+        assertEquals(21, count);
 
         i = 0b1110111111111111111111111;
         long t3 = System.nanoTime();
@@ -37,7 +38,6 @@ public class NormalTest {
             i >>>= 1;
         }
         long t4 = System.nanoTime();
-        System.out.println("time2 = " + (t4 - t3));
-        System.out.println("count2 = " + count2);
+        assertEquals(count, count2);
     }
 }

@@ -1,0 +1,26 @@
+---
+description: "核心流程 - 秒杀、关单、缓存和 AI 调用链"
+alwaysApply: false
+---
+# 核心流程
+
+## 秒杀下单
+
+`POST /voucher-order/seckill/{id}` -> Redis `seckill.lua` -> Kafka `seckill-voucher-order` -> `SeckillVoucherConsumer` -> 事务扣减 MySQL 库存并创建订单。
+
+- 生产失败执行 `seckill_compensate.lua`。
+- 消费者按订单号与用户-优惠券唯一约束幂等。
+- 重试耗尽进入 DLT，DLT 消费者回补 Redis 资格。
+
+## 支付与关单
+
+支付和定时关单都以 `status = 1` 为更新条件。成功关单后回补 MySQL 和 Redis 库存，但保留一人一单标记。
+
+## 缓存
+
+优惠券查询依次读取 Caffeine、Redis、MySQL。写操作删除缓存，删除失败发送 Kafka 补偿消息，TTL 兜底。
+
+## AI 客服
+
+`POST /ai/chat` -> LangChain4j -> 百炼兼容模型 -> 受控查询/预约工具。会话消息按用户和 conversationId 写入 Redis。
+

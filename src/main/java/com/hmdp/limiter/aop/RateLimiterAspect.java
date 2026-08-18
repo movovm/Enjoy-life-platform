@@ -2,6 +2,8 @@ package com.hmdp.limiter.aop;
 
 import com.hmdp.limiter.annotation.RateLimiter;
 import com.hmdp.limiter.exception.RateLimitException;
+import com.hmdp.dto.UserDTO;
+import com.hmdp.utils.UserHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
@@ -18,6 +20,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 import java.util.Collections;
+import java.util.UUID;
 
 /**
      【滑动窗口限流】-2
@@ -45,8 +48,6 @@ public class RateLimiterAspect {
     // 前置拦截 注解了rateLimiter的方法
     @Before("@annotation(rateLimiter)")
     public void doBefore(JoinPoint point, RateLimiter rateLimiter) {
-        log.info("进入切面逻辑!!!");
-
         // 获取注解上的参数
         String key = rateLimiter.key();
         long window = rateLimiter.window();
@@ -58,7 +59,7 @@ public class RateLimiterAspect {
         Long result = executeSlidingWindowScript(fullKey, window, limit);
 
         // 如果返回0表示被限流
-        if (result != null && result == 0) {
+        if (result == null || result == 0) {
             throw new RateLimitException(rateLimiter.message());
         }
     }
@@ -73,11 +74,11 @@ public class RateLimiterAspect {
      */
     public Long executeSlidingWindowScript(String key, Long window, Long limit) {
         long now = System.currentTimeMillis();
-        log.info("key:{}, window:{}, limit:{}", key, window, limit);
+        log.debug("rate limit key={}, window={}, limit={}", key, window, limit);
         return stringRedisTemplate.execute(
                 SLIDING_WINDOW_SCRIPT,
                 Collections.singletonList(key),
-                window.toString(), limit.toString(), Long.toString(now)
+                window.toString(), limit.toString(), Long.toString(now), UUID.randomUUID().toString()
         );
     }
 
@@ -136,8 +137,7 @@ public class RateLimiterAspect {
      * 获取当前用户ID（需要根据实际系统实现）
      */
     private String getCurrentUserId() {
-        // 这里需要根据你的认证系统实现
-        // 例如从SecurityContext等等上下文中获取认证用户
-        return "anonymous"; // 默认返回匿名用户
+        UserDTO user = UserHolder.getUser();
+        return user == null ? "anonymous" : user.getId().toString();
     }
 }

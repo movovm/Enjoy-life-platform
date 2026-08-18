@@ -79,6 +79,10 @@ public class VoucherListCacheService {
         }
     }
 
+    public void invalidateLocal(Long shopId) {
+        voucherListCache.invalidate(shopId);
+    }
+
 
     // 本地缓存的load逻辑
     private List<Voucher> loadFromRedisThenDb(Long shopId) {

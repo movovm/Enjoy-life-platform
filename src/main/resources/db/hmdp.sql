@@ -98,6 +98,7 @@ CREATE TABLE `tb_seckill_voucher`  (
 -- ----------------------------
 -- Records of tb_seckill_voucher
 -- ----------------------------
+INSERT INTO `tb_seckill_voucher` VALUES (2, 200, CURRENT_TIMESTAMP, '2025-01-01 00:00:00', '2030-12-31 23:59:59', CURRENT_TIMESTAMP);
 
 -- ----------------------------
 -- Table structure for tb_shop
@@ -179,6 +180,7 @@ CREATE TABLE `tb_user`  (
   `password` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '密码，加密存储',
   `nick_name` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '昵称，默认是用户id',
   `icon` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '人物头像',
+  `role` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'USER' COMMENT 'USER/MERCHANT/ADMIN',
   `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -188,10 +190,10 @@ CREATE TABLE `tb_user`  (
 -- ----------------------------
 -- Records of tb_user
 -- ----------------------------
-INSERT INTO `tb_user` VALUES (1, '13686869696', '', '小鱼同学', '/imgs/blogs/blog1.jpg', '2021-12-24 10:27:19', '2022-01-11 16:04:00');
-INSERT INTO `tb_user` VALUES (2, '13838411438', '', '可可今天不吃肉', '/imgs/icons/kkjtbcr.jpg', '2021-12-24 15:14:39', '2021-12-28 19:58:04');
-INSERT INTO `tb_user` VALUES (4, '13456789011', '', 'user_slxaxy2au9f3tanffaxr', '', '2022-01-07 12:07:53', '2022-01-07 12:07:53');
-INSERT INTO `tb_user` VALUES (5, '13456789001', '', 'user_n0bb8mwwg4', '', '2022-01-07 16:11:33', '2022-01-07 16:11:33');
+INSERT INTO `tb_user` VALUES (1, '13686869696', '', '小鱼同学', '/imgs/blogs/blog1.jpg', 'ADMIN', '2021-12-24 10:27:19', '2022-01-11 16:04:00');
+INSERT INTO `tb_user` VALUES (2, '13838411438', '', '可可今天不吃肉', '/imgs/icons/kkjtbcr.jpg', 'MERCHANT', '2021-12-24 15:14:39', '2021-12-28 19:58:04');
+INSERT INTO `tb_user` VALUES (4, '13456789011', '', 'user_slxaxy2au9f3tanffaxr', '', 'USER', '2022-01-07 12:07:53', '2022-01-07 12:07:53');
+INSERT INTO `tb_user` VALUES (5, '13456789001', '', 'user_n0bb8mwwg4', '', 'USER', '2022-01-07 16:11:33', '2022-01-07 16:11:33');
 
 -- ----------------------------
 -- Table structure for tb_user_info
@@ -239,6 +241,7 @@ CREATE TABLE `tb_voucher`  (
 -- Records of tb_voucher
 -- ----------------------------
 INSERT INTO `tb_voucher` VALUES (1, 1, '50元代金券', '周一至周日均可使用', '全场通用\\n无需预约\\n可无限叠加\\不兑现、不找零\\n仅限堂食', 4750, 5000, 0, 1, '2022-01-04 09:42:39', '2022-01-04 09:43:31');
+INSERT INTO `tb_voucher` VALUES (2, 1, '限时秒杀100元代金券', '演示秒杀链路', '仅限堂食，不兑现不找零', 5000, 10000, 1, 1, '2026-01-01 00:00:00', '2026-01-01 00:00:00');
 
 -- ----------------------------
 -- Table structure for tb_voucher_order
@@ -255,11 +258,31 @@ CREATE TABLE `tb_voucher_order`  (
   `use_time` timestamp NULL DEFAULT NULL COMMENT '核销时间',
   `refund_time` timestamp NULL DEFAULT NULL COMMENT '退款时间',
   `update_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_user_voucher`(`user_id`, `voucher_id`) USING BTREE,
+  INDEX `idx_status_create_time`(`status`, `create_time`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
 -- Records of tb_voucher_order
 -- ----------------------------
+
+-- ----------------------------
+-- Table structure for tb_shop_reservation
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_shop_reservation`;
+CREATE TABLE `tb_shop_reservation` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '预约编号',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户编号',
+  `shop_id` bigint(20) UNSIGNED NOT NULL COMMENT '商家编号',
+  `customer_name` varchar(32) NOT NULL COMMENT '预约人姓名',
+  `phone` varchar(11) NOT NULL COMMENT '联系电话',
+  `reserve_time` datetime NOT NULL COMMENT '预约到店时间',
+  `status` tinyint(1) UNSIGNED NOT NULL DEFAULT 1 COMMENT '1待确认 2已确认 3已取消 4已完成',
+  `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_user_create_time` (`user_id`, `create_time`) USING BTREE,
+  INDEX `idx_shop_reserve_time` (`shop_id`, `reserve_time`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Compact;
 
 SET FOREIGN_KEY_CHECKS = 1;
